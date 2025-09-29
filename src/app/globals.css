@@ -1,26 +1,268 @@
+/* Import GitHub-style fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* GitHub design system variables */
 :root {
+  /* GitHub Colors - Light Theme */
   --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --foreground: #1f2328;
+  --text-content: #656d76;
+  --text-heading: #1f2328;
+  --text-muted: #656d76;
+  --primary: #1f883d;
+  --primary-accent: #1a7f37;
+  --secondary: #0969da;
+  --danger: #d1242f;
+  --surface: #f6f8fa;
+  --surface-hover: #f3f4f6;
+  --card-bg: #ffffff;
+  --card-border: #d1d9e0;
+  --input-bg: #f6f8fa;
+  --input-border: #d1d9e0;
+  --input-focus: #0969da;
+  --shadow-sm: 0 1px 0 rgba(31, 35, 40, 0.04);
+  --shadow-md: 0 3px 6px rgba(140, 149, 159, 0.15);
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 50px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0d1117;
+    --foreground: #e6edf3;
+    --text-content: #7d8590;
+    --text-heading: #e6edf3;
+    --text-muted: #7d8590;
+    --primary: #238636;
+    --primary-accent: #2ea043;
+    --secondary: #2f81f7;
+    --danger: #f85149;
+    --surface: #161b22;
+    --surface-hover: #21262d;
+    --card-bg: #161b22;
+    --card-border: #30363d;
+    --input-bg: #0d1117;
+    --input-border: #30363d;
+    --input-focus: #2f81f7;
   }
 }
 
+/* Base styles */
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text-content);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: inherit;
+  color: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+p { margin: 0; }
+
+/* Form inputs */
+.form-input {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  padding: 8px 12px;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+
+.form-input:focus {
+  background-color: var(--card-bg);
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.3);
+  outline: none;
+}
+
+.form-input:hover:not(:focus) {
+  border-color: var(--text-muted);
+}
+
+/* Form labels */
+.form-label {
+  color: var(--text-heading);
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  margin-bottom: 6px;
+}
+
+/* Form groups */
+.form-group {
+  margin-bottom: 16px;
+}
+
+/* Buttons */
+.btn {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  justify-content: center;
+  line-height: 20px;
+  position: relative;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.3, 0, 0.5, 1);
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.3);
+  outline: none;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border-color: rgba(31, 136, 61, 0.4);
+  box-shadow: 0 1px 0 rgba(31, 35, 40, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-accent);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  border-color: var(--card-border);
+  color: var(--text-heading);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--text-muted);
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  border-color: rgba(209, 36, 47, 0.4);
+  color: white;
+}
+
+.btn-sm { padding: 5px 16px; font-size: 12px; }
+.btn-md { padding: 6px 16px; }
+.btn-lg { padding: 8px 24px; font-size: 16px; }
+
+/* Cards */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-interactive {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-interactive:hover {
+  border-color: var(--text-muted);
+  box-shadow: var(--shadow-md);
+}
+
+/* Badges */
+.badge {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 500;
+  justify-content: center;
+  line-height: 18px;
+  padding: 2px 7px;
+}
+
+.badge-primary {
+  background-color: rgba(31, 136, 61, 0.1);
+  border-color: rgba(31, 136, 61, 0.4);
+  color: var(--primary);
+}
+
+.badge-secondary {
+  background-color: rgba(9, 105, 218, 0.1);
+  border-color: rgba(9, 105, 218, 0.4);
+  color: var(--secondary);
+}
+
+.badge-danger {
+  background-color: rgba(209, 36, 47, 0.1);
+  border-color: rgba(209, 36, 47, 0.4);
+  color: var(--danger);
+}
+
+/* Alert boxes */
+.alert {
+  border-left-style: solid;
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  padding: 8px 12px;
+}
+
+.alert-info {
+  background-color: rgba(9, 105, 218, 0.1);
+  border-left-color: var(--secondary);
+  color: var(--text-heading);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(31, 136, 61, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 136, 61, 0.5);
 }

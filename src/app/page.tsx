@@ -1,102 +1,163 @@
-import Image from "next/image";
+﻿'use client';
+
+import React, { useState } from 'react';
+import { useResumeStore } from '@/store/resumeStore';
+import { PersonalInfoForm } from '@/components/PersonalInfoForm';
+import { WorkExperienceForm } from '@/components/WorkExperienceForm';
+import { EducationForm } from '@/components/EducationForm';
+import { SkillsForm } from '@/components/SkillsForm';
+import { ProjectsForm } from '@/components/ProjectsForm';
+import { ResumePreview } from '@/components/ResumePreview';
+import { BackupRestore } from '@/components/BackupRestore';
+import { PdfExportWrapper } from '@/components/PdfExportWrapper';
+import { FileText, Github, Star, Maximize2, Minimize2 } from 'lucide-react';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { resume } = useResumeStore();
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  return (
+    <div className="min-h-screen bg-[var(--background)]">
+      
+      {/* GitHub-style Header */}
+      <header className="bg-[var(--card-bg)] border-b border-[var(--card-border)] sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 bg-[var(--primary)] rounded-md">
+                <FileText className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold text-[var(--text-heading)]">
+                  Resume Helper
+                </h1>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://github.com/your-repo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-[var(--text-muted)] hover:text-[var(--text-heading)] rounded-md hover:bg-[var(--surface)] transition-colors"
+              >
+                <Github className="h-5 w-5" />
+              </a>
+              <PdfExportWrapper resume={resume} />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        {/* Page Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-3">
+            <h1 className="text-2xl font-semibold text-[var(--text-heading)]">Resume Builder</h1>
+            <div className="badge badge-primary">
+              <Star className="w-3 h-3 mr-1" />
+              Professional
+            </div>
+          </div>
+          <p className="text-[var(--text-content)] text-base">
+            Create a professional resume with our easy-to-use builder. Fill out the sections below and get a live preview.
+          </p>
+        </div>
+
+        <div className={`grid grid-cols-1 gap-6 ${
+          isPreviewExpanded 
+            ? 'lg:grid-cols-7' 
+            : 'lg:grid-cols-2'
+        }`}>
+          
+          {/* Left Column - Forms */}
+          <div className={`space-y-8 ${
+            isPreviewExpanded 
+              ? 'lg:col-span-2' 
+              : ''
+          }`}>
+            
+            {/* Quick Actions */}
+            <div className="card p-4">
+              <h3 className="text-lg font-semibold text-[var(--text-heading)] mb-3">Quick Actions</h3>
+              <div className="flex flex-wrap gap-3">
+                <BackupRestore />
+              </div>
+            </div>
+
+            {/* Resume Sections */}
+            <div className="space-y-6">
+              <PersonalInfoForm />
+              <WorkExperienceForm />
+              <EducationForm />
+              <SkillsForm />
+              <ProjectsForm />
+            </div>
+          </div>
+
+          {/* Right Column - Preview */}
+          <div className={`lg:order-last ${
+            isPreviewExpanded 
+              ? 'lg:col-span-5' 
+              : ''
+          }`}>
+            <div className="sticky top-24">
+              <div className="card p-4 mb-6">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold text-[var(--text-heading)] flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-[var(--primary)]" />
+                    Live Preview
+                  </h3>
+                  <button
+                    onClick={() => setIsPreviewExpanded(!isPreviewExpanded)}
+                    className="btn btn-secondary btn-sm flex items-center gap-2"
+                    title={isPreviewExpanded ? "Minimize Preview" : "Expand Preview"}
+                  >
+                    {isPreviewExpanded ? (
+                      <>
+                        <Minimize2 className="w-4 h-4" />
+                        Minimize
+                      </>
+                    ) : (
+                      <>
+                        <Maximize2 className="w-4 h-4" />
+                        Expand
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="alert alert-info mb-4">
+                  <p className="text-sm">Your resume updates automatically as you type. Download when ready!</p>
+                </div>
+                <div className={`bg-white border border-[var(--card-border)] rounded-lg shadow-sm overflow-hidden overflow-y-auto ${isPreviewExpanded ? 'max-h-[85vh]' : 'max-h-[80vh]'}`}>
+                  <ResumePreview resume={resume} />
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* GitHub-style Footer */}
+      <footer className="border-t border-[var(--card-border)] bg-[var(--surface)] mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]">
+              <p>© {new Date().getFullYear()} Resume Helper</p>
+              <div className="w-1 h-1 bg-[var(--text-muted)] rounded-full"></div>
+              <p>Open source resume builder</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+                <span>Made with</span>
+                <span className="text-[var(--danger)]">♥</span>
+                <span>using Next.js</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   );

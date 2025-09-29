@@ -2,10 +2,31 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Resume, createEmptyResume } from '@/types/resume';
 
+export interface PdfPreferences {
+  accentColor: string;
+  headingFont: 'Helvetica' | 'Times-Roman';
+  bodyFont: 'Helvetica' | 'Times-Roman';
+  bodyFontSize: number;
+  headingFontSize: number;
+}
+
+export const defaultPdfPreferences: PdfPreferences = {
+  accentColor: '#6366f1',
+  headingFont: 'Helvetica',
+  bodyFont: 'Helvetica',
+  bodyFontSize: 10,
+  headingFontSize: 28,
+};
+
 interface ResumeStore {
   resume: Resume;
   setResume: (resume: Resume) => void;
   updatePersonalInfo: (personalInfo: Partial<Resume['personalInfo']>) => void;
+  selectedTemplateId: string;
+  setSelectedTemplate: (id: string) => void;
+  pdfPreferences: PdfPreferences;
+  updatePdfPreferences: (preferences: Partial<PdfPreferences>) => void;
+  resetPdfPreferences: () => void;
   addWorkExperience: () => void;
   updateWorkExperience: (id: string, experience: Partial<Resume['workExperience'][0]>) => void;
   removeWorkExperience: (id: string) => void;
@@ -17,6 +38,9 @@ interface ResumeStore {
   addProject: () => void;
   updateProject: (id: string, project: Partial<Resume['projects'][0]>) => void;
   removeProject: (id: string) => void;
+  addApplication: () => void;
+  updateApplication: (id: string, application: Partial<Resume['applications'][0]>) => void;
+  removeApplication: (id: string) => void;
   resetResume: () => void;
 }
 
@@ -24,8 +48,22 @@ export const useResumeStore = create<ResumeStore>()(
   persist(
     (set) => ({
       resume: createEmptyResume(),
+      selectedTemplateId: 'classic',
+  pdfPreferences: { ...defaultPdfPreferences },
       
       setResume: (resume) => set({ resume }),
+
+  setSelectedTemplate: (id) => set({ selectedTemplateId: id }),
+
+      updatePdfPreferences: (preferences) =>
+        set((state) => ({
+          pdfPreferences: {
+            ...state.pdfPreferences,
+            ...preferences,
+          },
+        })),
+
+  resetPdfPreferences: () => set({ pdfPreferences: { ...defaultPdfPreferences } }),
       
       updatePersonalInfo: (personalInfo) =>
         set((state) => ({
@@ -152,6 +190,44 @@ export const useResumeStore = create<ResumeStore>()(
           resume: {
             ...state.resume,
             projects: state.resume.projects.filter((proj) => proj.id !== id)
+          }
+        })),
+
+      addApplication: () =>
+        set((state) => ({
+          resume: {
+            ...state.resume,
+            applications: [
+              ...state.resume.applications,
+              {
+                id: Date.now().toString(),
+                company: '',
+                role: '',
+                status: 'Applied',
+                appliedDate: '',
+                lastInteractionDate: '',
+                link: '',
+                notes: ''
+              }
+            ]
+          }
+        })),
+
+      updateApplication: (id, application) =>
+        set((state) => ({
+          resume: {
+            ...state.resume,
+            applications: state.resume.applications.map((item) =>
+              item.id === id ? { ...item, ...application } : item
+            )
+          }
+        })),
+
+      removeApplication: (id) =>
+        set((state) => ({
+          resume: {
+            ...state.resume,
+            applications: state.resume.applications.filter((item) => item.id !== id)
           }
         })),
       

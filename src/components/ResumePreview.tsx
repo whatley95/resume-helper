@@ -1,46 +1,130 @@
 import React from 'react';
-import { Mail, Phone, Globe, BriefcaseBusiness, Calendar, Building2, GraduationCap, ExternalLink, Sparkles } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  Globe,
+  BriefcaseBusiness,
+  Calendar,
+  Building2,
+  GraduationCap,
+  ExternalLink,
+  Sparkles,
+} from 'lucide-react';
 import { Resume } from '@/types/resume';
+import { ResumeTheme } from '@/constants/templates';
+import { PdfPreferences } from '@/store/resumeStore';
 
 interface ResumePreviewProps {
   resume: Resume;
+  template: ResumeTheme;
+  preferences: PdfPreferences;
 }
 
-export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
+const withAlpha = (hex: string, alpha: number) => {
+  const sanitized = hex.replace('#', '');
+  const bigint = parseInt(sanitized, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume, template, preferences }) => {
   const { personalInfo, workExperience, education, skills, projects } = resume;
+  const previewTheme = template.preview;
+  const accentColor = preferences.accentColor || previewTheme.accentColor;
+  const headingFontFamily =
+    preferences.headingFont === 'Helvetica'
+      ? '"Helvetica Neue", Helvetica, Arial, sans-serif'
+      : '"Times New Roman", Times, serif';
+  const bodyFontFamily =
+    preferences.bodyFont === 'Helvetica'
+      ? '"Helvetica Neue", Helvetica, Arial, sans-serif'
+      : '"Times New Roman", Times, serif';
+
   const formatDate = (value?: string) =>
     value ? new Date(value).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : null;
 
+  const sectionTitleStyle: React.CSSProperties = {
+    color: accentColor,
+    letterSpacing: '0.3em',
+  };
+
+  const chipStyle: React.CSSProperties = {
+    borderColor: withAlpha(accentColor, 0.25),
+    backgroundColor: withAlpha(accentColor, 0.08),
+    color: accentColor,
+  };
+
+  const cardStyle = (tint: string) => ({
+    borderColor: withAlpha(tint, 0.35),
+    background: `linear-gradient(135deg, #ffffff 0%, ${withAlpha(tint, 0.12)} 100%)`,
+    boxShadow: `0 20px 45px -30px ${withAlpha(tint, 0.55)}`,
+  });
+
   return (
     <div
-      className="relative mx-auto max-w-4xl overflow-hidden rounded-[32px] border border-slate-100 bg-white shadow-[0_45px_120px_-50px_rgba(76,29,149,0.45)]"
+      className="relative mx-auto max-w-4xl overflow-hidden rounded-[32px]"
       id="resume-preview"
+      style={{
+        border: `1px solid ${previewTheme.cardBorder}`,
+        boxShadow: previewTheme.cardShadow,
+        backgroundColor: '#ffffff',
+        color: previewTheme.textColor,
+        fontFamily: bodyFontFamily,
+      }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(129,140,248,0.12),transparent_60%)]" aria-hidden />
-      <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-200/70 to-purple-200/40 blur-3xl" aria-hidden />
-      <div className="relative space-y-10 p-12">
+      <div
+        className="absolute inset-0"
+        style={{ background: previewTheme.backgroundGradient }}
+        aria-hidden
+      />
+      <div
+        className="absolute -top-24 -right-24 h-64 w-64 rounded-full blur-3xl"
+        style={{ background: withAlpha(previewTheme.accentColor, 0.35) }}
+        aria-hidden
+      />
+      <div className="relative space-y-10 p-12" style={{ color: previewTheme.textColor }}>
         {/* Header */}
-        <header className="flex flex-col gap-6 border-b border-slate-200 pb-8">
+        <header
+          className="flex flex-col gap-6 border-b pb-8"
+          style={{ borderColor: previewTheme.cardBorder }}
+        >
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight !text-black">
+              <h1
+                className="text-4xl font-semibold tracking-tight"
+                style={{ color: previewTheme.headingColor, fontFamily: headingFontFamily }}
+              >
                 {personalInfo.name || 'Your Name'}
               </h1>
               {personalInfo.summary && (
-                <p className="mt-3 max-w-2xl text-base leading-relaxed !text-black">
+                <p className="mt-3 max-w-2xl text-base leading-relaxed">
                   {personalInfo.summary}
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-black">
+            <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: previewTheme.textColor }}>
               {personalInfo.email && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 font-medium text-black">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-medium"
+                  style={{
+                    borderColor: withAlpha(accentColor, 0.35),
+                    backgroundColor: withAlpha(accentColor, 0.08),
+                  }}
+                >
                   <Mail size={14} />
                   {personalInfo.email}
                 </span>
               )}
               {personalInfo.phone && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 font-medium text-black">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-medium"
+                  style={{
+                    borderColor: withAlpha(accentColor, 0.35),
+                    backgroundColor: withAlpha(accentColor, 0.08),
+                  }}
+                >
                   <Phone size={14} />
                   {personalInfo.phone}
                 </span>
@@ -50,7 +134,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
                   href={personalInfo.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 font-medium text-black hover:bg-slate-100 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-medium transition-colors"
+                  style={{
+                    borderColor: withAlpha(accentColor, 0.35),
+                    backgroundColor: withAlpha(accentColor, 0.08),
+                    color: accentColor,
+                  }}
                 >
                   <Globe size={14} />
                   {personalInfo.website.replace(/^https?:\/\//, '')}
@@ -63,8 +152,8 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
         {/* Work Experience */}
         {workExperience.length > 0 && (
           <section className="space-y-5">
-            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-black">
-              <BriefcaseBusiness size={16} className="text-violet-500" />
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase" style={sectionTitleStyle}>
+              <BriefcaseBusiness size={16} style={{ color: accentColor }} />
               Work Experience
             </div>
             <div className="space-y-6">
@@ -75,17 +164,23 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
                 return (
                   <div
                     key={exp.id}
-                    className="rounded-2xl border border-violet-100 bg-gradient-to-br from-white via-white to-violet-50/70 p-6 shadow-sm shadow-violet-500/10"
+                    className="rounded-2xl border p-6 shadow-sm"
+                    style={cardStyle(accentColor)}
                   >
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div className="space-y-1">
-                        <h3 className="text-lg font-semibold text-black">{exp.role || 'Position'}</h3>
-                        <div className="flex items-center gap-2 text-sm font-medium text-black">
+                        <h3 className="text-lg font-semibold" style={{ color: previewTheme.headingColor }}>
+                          {exp.role || 'Position'}
+                        </h3>
+                        <div className="flex items-center gap-2 text-sm font-medium" style={{ color: previewTheme.textColor }}>
                           <Building2 size={16} />
                           {exp.company || 'Company Name'}
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">
+                      <div
+                        className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase"
+                        style={chipStyle}
+                      >
                         <Calendar size={14} />
                         <span>
                           {startLabel} – {endLabel}
@@ -93,7 +188,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
                       </div>
                     </div>
                     {exp.description && (
-                      <p className="mt-4 text-sm leading-relaxed text-black">
+                      <p className="mt-4 text-sm leading-relaxed" style={{ color: previewTheme.textColor }}>
                         {exp.description}
                       </p>
                     )}
@@ -107,22 +202,30 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
         {/* Education */}
         {education.length > 0 && (
           <section className="space-y-5">
-            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-black">
-              <GraduationCap size={16} className="text-purple-500" />
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase" style={sectionTitleStyle}>
+              <GraduationCap size={16} style={{ color: accentColor }} />
               Education
             </div>
             <div className="space-y-4">
               {education.map((edu) => (
                 <div
                   key={edu.id}
-                  className="flex flex-col gap-3 rounded-2xl border border-purple-100 bg-gradient-to-br from-white via-white to-purple-50/70 p-6 shadow-sm shadow-purple-500/10 md:flex-row md:items-center md:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border p-6 shadow-sm md:flex-row md:items-center md:justify-between"
+                  style={cardStyle(accentColor)}
                 >
                   <div>
-                    <h3 className="text-lg font-semibold text-black">{edu.degree || 'Degree'}</h3>
-                    <p className="text-sm font-medium text-black">{edu.institution || 'Institution'}</p>
+                    <h3 className="text-lg font-semibold" style={{ color: previewTheme.headingColor }}>
+                      {edu.degree || 'Degree'}
+                    </h3>
+                    <p className="text-sm font-medium" style={{ color: previewTheme.textColor }}>
+                      {edu.institution || 'Institution'}
+                    </p>
                   </div>
                   {edu.year && (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-purple-600">
+                    <span
+                      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase"
+                      style={chipStyle}
+                    >
                       <Calendar size={14} />
                       {edu.year}
                     </span>
@@ -136,17 +239,26 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
         {/* Skills */}
         {skills.length > 0 && (
           <section className="space-y-5">
-            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-black">
-              <Sparkles size={16} className="text-amber-500" />
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase" style={sectionTitleStyle}>
+              <Sparkles size={16} style={{ color: accentColor }} />
               Skills
             </div>
             <div className="flex flex-wrap gap-2">
               {skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700 shadow-sm"
+                  className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium shadow-sm"
+                  style={{
+                    borderColor: withAlpha(accentColor, 0.25),
+                    backgroundColor: previewTheme.tagBackground,
+                    color: previewTheme.tagText,
+                  }}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden />
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: accentColor }}
+                    aria-hidden
+                  />
                   {skill}
                 </span>
               ))}
@@ -157,19 +269,20 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
         {/* Projects */}
         {projects.length > 0 && (
           <section className="space-y-5">
-            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-black">
-              <ExternalLink size={16} className="text-sky-500" />
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase" style={sectionTitleStyle}>
+              <ExternalLink size={16} style={{ color: accentColor }} />
               Projects
             </div>
             <div className="space-y-6">
               {projects.map((project) => (
                 <div
                   key={project.id}
-                  className="rounded-2xl border border-sky-100 bg-gradient-to-br from-white via-white to-sky-50/70 p-6 shadow-sm shadow-sky-500/10"
+                  className="rounded-2xl border p-6 shadow-sm"
+                  style={cardStyle(accentColor)}
                 >
                   <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div className="space-y-1">
-                      <h3 className="text-lg font-semibold text-black">
+                      <h3 className="text-lg font-semibold" style={{ color: previewTheme.headingColor }}>
                         {project.title || 'Project Title'}
                       </h3>
                     </div>
@@ -178,7 +291,8 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
                         href={project.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-sky-600 hover:text-sky-700"
+                        className="inline-flex items-center gap-2 text-sm font-semibold"
+                        style={{ color: accentColor }}
                       >
                         View Project
                         <ExternalLink size={14} />
@@ -186,7 +300,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({ resume }) => {
                     )}
                   </div>
                   {project.description && (
-                    <p className="mt-4 text-sm leading-relaxed text-black">
+                    <p className="mt-4 text-sm leading-relaxed" style={{ color: previewTheme.textColor }}>
                       {project.description}
                     </p>
                   )}

@@ -10,11 +10,16 @@ import { ProjectsForm } from '@/components/ProjectsForm';
 import { ResumePreview } from '@/components/ResumePreview';
 import { BackupRestore } from '@/components/BackupRestore';
 import { PdfExportWrapper } from '@/components/PdfExportWrapper';
+import { TemplateSelector } from '@/components/TemplateSelector';
+import { PdfThemeControls } from '@/components/PdfThemeControls';
+import { getThemeById } from '@/constants/templates';
+import { InterviewTracker } from '@/components/InterviewTracker';
 import { FileText, Github, Star, Maximize2, Minimize2 } from 'lucide-react';
 
 export default function Home() {
-  const { resume } = useResumeStore();
+  const { resume, selectedTemplateId, pdfPreferences } = useResumeStore();
   const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
+  const template = getThemeById(selectedTemplateId);
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -42,7 +47,7 @@ export default function Home() {
               >
                 <Github className="h-5 w-5" />
               </a>
-              <PdfExportWrapper resume={resume} />
+              <PdfExportWrapper resume={resume} template={template} preferences={pdfPreferences} />
             </div>
           </div>
         </div>
@@ -86,6 +91,14 @@ export default function Home() {
               </div>
             </div>
 
+            <div className="card p-4">
+              <TemplateSelector />
+            </div>
+
+            <div className="card p-4">
+              <PdfThemeControls template={template} />
+            </div>
+
             {/* Resume Sections */}
             <div className="space-y-6">
               <PersonalInfoForm />
@@ -93,6 +106,7 @@ export default function Home() {
               <EducationForm />
               <SkillsForm />
               <ProjectsForm />
+              <InterviewTracker />
             </div>
           </div>
 
@@ -131,7 +145,7 @@ export default function Home() {
                   <p className="text-sm">Your resume updates automatically as you type. Download when ready!</p>
                 </div>
                 <div className={`bg-white border border-[var(--card-border)] rounded-lg shadow-sm overflow-hidden overflow-y-auto ${isPreviewExpanded ? 'max-h-[85vh]' : 'max-h-[80vh]'}`}>
-                  <ResumePreview resume={resume} />
+                  <ResumePreview resume={resume} template={template} preferences={pdfPreferences} />
                 </div>
               </div>
             </div>

@@ -3,96 +3,114 @@
 import React from 'react';
 import { PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import { Resume } from '@/types/resume';
+import { ResumeTheme } from '@/constants/templates';
+import { PdfPreferences } from '@/store/resumeStore';
 import { FileDown } from 'lucide-react';
 
-const styles = StyleSheet.create({
-  page: {
-    fontFamily: 'Helvetica',
-    fontSize: 10,
-    paddingTop: 40,
-    paddingBottom: 40,
-    paddingHorizontal: 50,
-    color: '#334155',
-    backgroundColor: '#ffffff',
-  },
-  header: {
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  name: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#0f172a',
-  },
-  contactInfo: {
-    fontSize: 10,
-    color: '#475569',
-    marginTop: 4,
-  },
-  section: {
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#1e293b',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
-    borderBottomStyle: 'solid',
-    paddingBottom: 4,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  entry: {
-    marginBottom: 12,
-  },
-  entryHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#1e293b',
-  },
-  subtitle: {
-    fontSize: 10,
-    fontWeight: 'normal',
-    color: '#475569',
-    marginTop: 2,
-  },
-  date: {
-    fontSize: 9,
-    color: '#64748b',
-  },
-  description: {
-    marginTop: 4,
-    lineHeight: 1.4,
-  },
-  skillsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 4,
-  },
-  skill: {
-    backgroundColor: '#e2e8f0',
-    color: '#334155',
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: 4,
-    fontSize: 9,
-    marginRight: 6,
-    marginBottom: 6,
-  },
-  emptyState: {
-    fontSize: 12,
-    color: '#94a3b8',
-    textAlign: 'center',
-    marginTop: 12,
-  },
-});
+const withAlpha = (hex: string, alpha: number) => {
+  const sanitized = hex.replace('#', '');
+  const bigint = parseInt(sanitized, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+const createStyles = (theme: ResumeTheme['pdf'], preferences: PdfPreferences) => {
+  const accent = preferences.accentColor || theme.accentColor;
+  const contactColor = preferences.accentColor ? withAlpha(accent, 0.85) : theme.contactColor;
+
+  return StyleSheet.create({
+    page: {
+      fontFamily: preferences.bodyFont,
+      fontSize: preferences.bodyFontSize,
+      paddingTop: 40,
+      paddingBottom: 40,
+      paddingHorizontal: 50,
+      color: theme.textColor,
+      backgroundColor: theme.backgroundColor,
+    },
+    header: {
+      textAlign: 'center',
+      marginBottom: 20,
+    },
+    name: {
+      fontSize: preferences.headingFontSize,
+      fontWeight: 'bold',
+      color: theme.headingColor,
+      fontFamily: preferences.headingFont,
+    },
+    contactInfo: {
+      fontSize: 10,
+      color: contactColor,
+      marginTop: 4,
+    },
+    section: {
+      marginBottom: 16,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: 'bold',
+      color: accent,
+      borderBottomWidth: 1,
+      borderBottomColor: withAlpha(accent, 0.35),
+      borderBottomStyle: 'solid',
+      paddingBottom: 4,
+      marginBottom: 8,
+      textTransform: 'uppercase',
+      letterSpacing: 1,
+    },
+    entry: {
+      marginBottom: 12,
+    },
+    entryHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    title: {
+      fontSize: 12,
+      fontWeight: 'bold',
+      color: theme.headingColor,
+      fontFamily: preferences.headingFont,
+    },
+    subtitle: {
+      fontSize: 10,
+      fontWeight: 'normal',
+      color: contactColor,
+      marginTop: 2,
+    },
+    date: {
+      fontSize: 9,
+      color: withAlpha(accent, 0.7),
+    },
+    description: {
+      marginTop: 4,
+      lineHeight: 1.45,
+    },
+    skillsContainer: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      marginTop: 4,
+    },
+    skill: {
+      backgroundColor: withAlpha(accent, 0.12),
+      color: theme.skillText,
+      paddingVertical: 3,
+      paddingHorizontal: 8,
+      borderRadius: 4,
+      fontSize: 9,
+      marginRight: 6,
+      marginBottom: 6,
+    },
+    emptyState: {
+      fontSize: 12,
+      color: withAlpha(theme.textColor, 0.6),
+      textAlign: 'center',
+      marginTop: 12,
+    },
+  });
+};
 
 const trimValue = (value?: string | null) => (typeof value === 'string' ? value.trim() : '');
 const hasText = (value?: string | null) => trimValue(value).length > 0;
@@ -101,8 +119,13 @@ const stripProtocol = (value?: string | null) => {
   return trimmed ? trimmed.replace(/^https?:\/\//i, '') : '';
 };
 
-const ResumePDF: React.FC<{ resume: Resume }> = ({ resume }) => {
+const ResumePDF: React.FC<{ resume: Resume; template: ResumeTheme; preferences: PdfPreferences }> = ({
+  resume,
+  template,
+  preferences,
+}) => {
   const { personalInfo, workExperience, education, skills, projects } = resume;
+  const styles = createStyles(template.pdf, preferences);
 
   const name = trimValue(personalInfo.name);
   const summary = trimValue(personalInfo.summary);
@@ -163,7 +186,7 @@ const ResumePDF: React.FC<{ resume: Resume }> = ({ resume }) => {
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+  <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.name}>{name || 'Your Name'}</Text>
           {contactLine && <Text style={styles.contactInfo}>{contactLine}</Text>}
@@ -256,9 +279,11 @@ const ResumePDF: React.FC<{ resume: Resume }> = ({ resume }) => {
 
 interface PdfExportProps {
   resume: Resume;
+  template: ResumeTheme;
+  preferences: PdfPreferences;
 }
 
-export const PdfExport: React.FC<PdfExportProps> = ({ resume }) => {
+export const PdfExport: React.FC<PdfExportProps> = ({ resume, template, preferences }) => {
   const fileName = `${resume.personalInfo.name?.replace(/\s+/g, '-') || 'resume'}.pdf`;
 
   const hasPersonalDetails = [
@@ -301,7 +326,7 @@ export const PdfExport: React.FC<PdfExportProps> = ({ resume }) => {
 
   return (
     <PDFDownloadLink
-      document={<ResumePDF resume={resume} />}
+      document={<ResumePDF resume={resume} template={template} preferences={preferences} />}
       fileName={fileName}
       className="btn-primary btn-sm w-full"
     >

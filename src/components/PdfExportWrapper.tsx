@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { Resume } from '@/types/resume';
+import { ResumeTheme } from '@/constants/templates';
+import { PdfPreferences } from '@/store/resumeStore';
 import { FileDown } from 'lucide-react';
 
 const PdfExportComponent = dynamic(
@@ -19,8 +21,10 @@ const PdfExportComponent = dynamic(
 
 interface PdfExportWrapperProps {
   resume: Resume;
+  template: ResumeTheme;
+  preferences: PdfPreferences;
 }
 
-export const PdfExportWrapper: React.FC<PdfExportWrapperProps> = ({ resume }) => {
-  return <PdfExportComponent resume={resume} />;
+export const PdfExportWrapper: React.FC<PdfExportWrapperProps> = ({ resume, template, preferences }) => {
+  return <PdfExportComponent resume={resume} template={template} preferences={preferences} />;
 };

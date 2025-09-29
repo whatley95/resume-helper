@@ -29,12 +29,32 @@ export interface Project {
   link?: string;
 }
 
+export type ApplicationStatus =
+  | 'Applied'
+  | 'Phone Screen'
+  | 'Interviewing'
+  | 'Offer'
+  | 'Accepted'
+  | 'Rejected';
+
+export interface Application {
+  id: string;
+  company: string;
+  role: string;
+  status: ApplicationStatus;
+  appliedDate: string;
+  lastInteractionDate: string;
+  link: string;
+  notes: string;
+}
+
 export interface Resume {
   personalInfo: PersonalInfo;
   workExperience: WorkExperience[];
   education: Education[];
   skills: string[];
   projects: Project[];
+  applications: Application[];
 }
 
 export const createEmptyResume = (): Resume => ({
@@ -48,5 +68,6 @@ export const createEmptyResume = (): Resume => ({
   workExperience: [],
   education: [],
   skills: [],
-  projects: []
+  projects: [],
+  applications: []
 });

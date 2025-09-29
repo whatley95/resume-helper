@@ -54,7 +54,7 @@ export default function Home() {
         {/* Page Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-3">
-            <h1 className="text-2xl font-semibold text-[var(--text-heading)]">Resume Builder</h1>
+            <h1 className="text-2xl font-semibold text-[var(--text-heading)]">Career Toolkit</h1>
             <div className="badge badge-primary">
               <Star className="w-3 h-3 mr-1" />
               Professional
@@ -147,7 +147,7 @@ export default function Home() {
             <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]">
               <p>© {new Date().getFullYear()} Resume Helper</p>
               <div className="w-1 h-1 bg-[var(--text-muted)] rounded-full"></div>
-              <p>Open source resume builder</p>
+              <p>Open source career toolkit</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">

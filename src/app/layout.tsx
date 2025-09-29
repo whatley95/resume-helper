@@ -24,12 +24,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Resume Helper | Modern Resume Builder",
+  title: "Resume Helper | Modern Career Toolkit",
   description: "Create stunning, professional resumes in minutes with our modern builder. Export to PDF, backup your progress, and land your dream job.",
-  keywords: "resume builder, cv creator, job application, professional resume, pdf resume, modern resume, career development, job search",
+  keywords: "career toolkit, cv creator, job application, professional resume, pdf resume, modern resume, career development, job search",
   authors: [{ name: "Resume Helper" }],
   openGraph: {
-    title: "Resume Helper | Modern Resume Builder",
+  title: "Resume Helper | Modern Career Toolkit",
     description: "Create stunning, professional resumes in minutes with our modern builder.",
     url: "https://resumehelper.com",
     siteName: "Resume Helper",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Resume Helper | Modern Resume Builder",
+  title: "Resume Helper | Modern Career Toolkit",
     description: "Create stunning, professional resumes in minutes with our modern builder.",
     creator: "@resumehelper",
   },
